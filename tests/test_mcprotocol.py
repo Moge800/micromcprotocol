@@ -205,6 +205,30 @@ class TestAsciiMode(unittest.TestCase):
         p.read_words("X", 0x10, 1)
         self.assertIn("000010", _sent(p).decode())
 
+    def test_ascii_addr_notation_per_device(self):
+        """Hex devices (X/Y/B/SB/W/SW/ZR) use hex, all others decimal."""
+        cases = [
+            ("M", 100, "M 000100"),
+            ("L", 15, "L 000015"),
+            ("F", 10, "F 000010"),
+            ("R", 1234, "R 001234"),
+            ("TN", 10, "TN000010"),
+            ("CN", 10, "CN000010"),
+            ("Z", 10, "Z 000010"),
+            ("W", 0x1D, "W 00001D"),
+            ("SW", 0x1A, "SW00001A"),
+            ("ZR", 0x100, "ZR000100"),
+            ("B", 0x1F, "B 00001F"),
+            ("SB", 0xA, "SB00000A"),
+            ("Y", 0x2F, "Y 00002F"),
+        ]
+        for dev, addr, expected in cases:
+            with self.subTest(dev=dev):
+                p = _plc(mode="ascii")
+                p._sock.recv.side_effect = _asc_side(data="0000")
+                p.read_words(dev, addr, 1)
+                self.assertIn(expected, _sent(p).decode())
+
     def test_write_words_frame(self):
         p = _plc(mode="ascii")
         p._sock.recv.side_effect = _asc_side()

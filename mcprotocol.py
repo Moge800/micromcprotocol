@@ -42,8 +42,9 @@ _BIN_CODE = {
     "Z": 0xCC,
 }
 
-# ASCII device number is decimal for word devices, hex for bit devices
-_WORD_DEVS = frozenset({"D", "W", "R", "ZR", "TN", "CN", "Z", "SW"})
+# ASCII device numbers follow the MELSEC device code table: hexadecimal for
+# X, Y, B, SB, W, SW, ZR; decimal for all others (D, R, M, L, F, TN, CN, Z).
+_HEX_DEVS = frozenset({"X", "Y", "B", "SB", "W", "SW", "ZR"})
 
 _CMD_READ = 0x0401
 _CMD_WRITE = 0x1401
@@ -166,7 +167,7 @@ class MCProtocol3E:
         return bytes(buf)
 
     def _addr_asc(self, dev, addr):
-        num = "{:06d}".format(addr) if dev in _WORD_DEVS else "{:06X}".format(addr)
+        num = "{:06X}".format(addr) if dev in _HEX_DEVS else "{:06d}".format(addr)
         return dev.ljust(2) + num
 
     # ── input validation ──────────────────────────────────────────
